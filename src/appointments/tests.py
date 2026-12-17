@@ -1,3 +1,106 @@
-from django.test import TestCase
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
 
-# Create your tests here.
+from providers.models import Professional
+from .models import Appointment
+
+
+class AppointmentAPITest(APITestCase):
+    def setUp(self):
+        self.active_professional = Professional.objects.create(
+            social_name="Teste3",
+            profession="Testepro",
+            specialty="Testespe",
+            registration_number="9999",
+            email="emailteste@gmail.com",
+            phone="99 88888888",
+            address="localizacao teste",
+            is_active=True,
+        )
+
+        self.other_active_professional = Professional.objects.create(
+            social_name="Teste5",
+            profession="Testepro3",
+            specialty="Testespe3",
+            registration_number="9997",
+            email="emailteste3@gmail.com",
+            phone="99 88888887",
+            address="localizacao teste 2",
+            is_active=True,
+        )
+
+        self.inactive_professional = Professional.objects.create(
+            social_name="Teste4",
+            profession="Testepro2",
+            specialty="Testespe2",
+            registration_number="9998",
+            email="emailteste2@gmail.com",
+            phone="99 88888889",
+            address="localizacao teste",
+            is_active=False,
+        )
+
+        self.appointment_data = {
+            "patient_name": "TestePaciente",
+            "email": "testepaciente@gmail.com",
+            "phone": "99 898989899",
+            "status": "scheduled",
+            "scheduled_at": "2026-12-22T10:30:00-03:00",
+        }
+
+    def test_nao_pode_agendar_com_profissional_inativo(self):
+        payload = self.appointment_data.copy()
+        payload["professional"] = self.inactive_professional.id
+        payload["notes"] = "Tentantiva de agendamento com profissional inativo"
+
+        response = self.client.post("/api/appointments/", payload, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("professional", response.data)
+        self.assertEqual(Appointment.objects.count(), 0)
+
+    def test_pode_agendar_com_profissional_ativo(self):
+        payload = self.appointment_data.copy()
+        payload["professional"] = self.active_professional.id
+        payload["notes"] = "Agendamento de teste com profissional ativo"
+
+        response = self.client.post("/api/appointments/", payload, format="json")
+
+        appointment = Appointment.objects.get(id=response.data["id"])
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(appointment.professional.id, self.active_professional.id)
+        self.assertEqual(Appointment.objects.count(), 1)
+
+    def test_consulta_por_profissionao_com_id(self):
+        consulta_ativa = Appointment.objects.create(
+            professional=self.active_professional,
+            patient_name="Paciente 1",
+            email="paciente1@gmail.com",
+            phone="99 911111111",
+            status="scheduled",
+            scheduled_at="2026-12-22T10:30:00-03:00",
+        )
+
+        Appointment.objects.create(
+            professional=self.other_active_professional,
+            patient_name="Paciente 2",
+            email="paciente2@gmail.com",
+            phone="99 922222222",
+            status="scheduled",
+            scheduled_at="2026-12-22T11:30:00-03:00",
+        )
+
+        response = self.client.get(
+            "/api/appointments/",
+            {"professional": self.active_professional.id},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["id"], consulta_ativa.id)
+        self.assertEqual(
+            response.data[0]["professional"],
+            self.active_professional.id,
+        )
