@@ -53,4 +53,4 @@ class ProfessionalSerializer(serializers.ModelSerializer):
         for field in text_fields:
             if field in attrs and isinstance(attrs[field], str):
                 attrs[field] = attrs[field].strip()
-                return attrs
+        return attrs
