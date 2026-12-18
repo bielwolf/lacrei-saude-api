@@ -24,9 +24,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     def validate_patient_name(self, patient_name: str) -> str:
         cleaned = patient_name.strip()
         if not cleaned:
-            raise serializers.ValidationError(
-                "O nome do paciente não pode ficar em branco"
-            )
+            raise serializers.ValidationError("O nome do paciente não pode ficar em branco")
         return cleaned
 
     def validate_professional(self, professional: Professional) -> Professional:
@@ -43,9 +41,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
         return email.strip().lower()
 
     def validate(self, attrs):
-        text_fields = (
-            "phone"
-        )
+        text_fields = "phone"
 
         for field in text_fields:
             if field in attrs and isinstance(attrs[field], str):

@@ -11,10 +11,7 @@ from .models import Appointment
 class AppointmentAPITest(APITestCase):
     def setUp(self):
         User = get_user_model()
-        self.user = User.objects.create_user(
-            username="teste_user",
-            password="senha_forte123"
-        )
+        self.user = User.objects.create_user(username="teste_user", password="senha_forte123")
 
         self.client.force_authenticate(user=self.user)
 
@@ -58,7 +55,6 @@ class AppointmentAPITest(APITestCase):
             "status": "scheduled",
             "scheduled_at": "2026-12-22T10:30:00-03:00",
         }
-
 
     def test_nao_pode_agendar_com_profissional_inativo(self):
         payload = self.appointment_data.copy()
@@ -118,9 +114,7 @@ class AppointmentAPITest(APITestCase):
 
     def test_acesso_sem_autenticacao_retorna_401(self):
         self.client.force_authenticate(user=None)
-        response = self.client.get(
-            "/api/appointments/"
-        )
+        response = self.client.get("/api/appointments/")
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
@@ -130,9 +124,14 @@ class AppointmentAPITest(APITestCase):
         self.client.force_authenticate(user=None)
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
 
-        response = self.client.get(
-            "/api/appointments/"
-        )
+        response = self.client.get("/api/appointments/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_filtro_professional_nao_numerico(self):
+
+        self.client.force_authenticate(user=self.user)
+        response = self.client.get("/api/appointments/", {"professional": "abc"})
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("professional", response.data)

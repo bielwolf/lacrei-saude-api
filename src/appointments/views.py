@@ -22,6 +22,6 @@ class AppointmentViewSet(viewsets.ModelViewSet):
 
                 queryset = queryset.filter(professional_id=parsed_id)
             except ValueError as err:
-                raise ValidationError from err({"professional": "Deve ser um ID númerico"})
+                raise ValidationError({"professional": "Deve ser um ID númerico"}) from err
 
         return queryset
