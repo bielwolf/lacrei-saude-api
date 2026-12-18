@@ -1,6 +1,9 @@
-from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+
+from django.contrib.auth import get_user_model
+from rest_framework.authtoken.models import Token
+
 
 from providers.models import Professional
 from .models import Appointment
@@ -8,6 +11,14 @@ from .models import Appointment
 
 class AppointmentAPITest(APITestCase):
     def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            username="teste_user",
+            password="senha_forte123"
+        )
+
+        self.client.force_authenticate(user=self.user)
+
         self.active_professional = Professional.objects.create(
             social_name="Teste3",
             profession="Testepro",
@@ -48,6 +59,7 @@ class AppointmentAPITest(APITestCase):
             "status": "scheduled",
             "scheduled_at": "2026-12-22T10:30:00-03:00",
         }
+
 
     def test_nao_pode_agendar_com_profissional_inativo(self):
         payload = self.appointment_data.copy()
@@ -104,3 +116,24 @@ class AppointmentAPITest(APITestCase):
             response.data[0]["professional"],
             self.active_professional.id,
         )
+
+    def test_acesso_sem_autenticacao_retorna_401(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.get(
+            "/api/appointments/"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_acesso_com_autenticacao_retorna_200(self):
+
+        token = Token.objects.create(user=self.user)
+        self.client.force_authenticate(user=None)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        response = self.client.get(
+            "/api/appointments/"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
