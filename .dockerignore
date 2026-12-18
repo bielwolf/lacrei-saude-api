@@ -1,0 +1,35 @@
+# Segredos e variáveis locais
+.env
+.env.*
+!.env.example
+
+# Ambientes virtuais e caches
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# Cobertura e artefactos de testes
+.coverage
+**/.coverage
+coverage.xml
+htmlcov/
+
+# Git, editor e SO
+.git/
+.gitignore
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store
+
+# Documentação e orquestração local
+README.md
+docker-compose*.yml
+compose*.yml
