@@ -3,9 +3,9 @@ name: CI
 # Quando o robô roda: em todo push ou Pull Request para main
 on:
   push:
-    branches: ["main"]
+    branches: ["master"]
   pull_request:
-    branches: ["main"]
+    branches: ["master"]
 
 jobs:
   test-and-lint:
