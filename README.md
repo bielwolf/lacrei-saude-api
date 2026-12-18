@@ -84,3 +84,57 @@ poetry run coverage report
 - CORS não permite todas as origens: as origens aceitas são configuradas por `CORS_ALLOWED_ORIGINS`.
 - O logging envia mensagens ao console por `StreamHandler`, com timestamp, nível, nome do logger e mensagem. Não inclua segredos nas mensagens de log.
 - O GitHub Actions executa em `push` e `pull_request` para a branch `master`. O workflow contém os jobs `test-and-lint` (Ruff, verificação do Django, testes e cobertura) e `docker-build` (build da imagem Docker).
+
+## Execução local (sem Docker) e Migrations
+
+1. Configure o `.env` conforme a seção anterior. Para executar fora dos containers, configure `POSTGRES_HOST` para o endereço do PostgreSQL local e garanta que o banco esteja disponível.
+2. Instale as dependências do projeto:
+
+   ```bash
+   poetry install
+   ```
+
+3. Aplique as migrations:
+
+   ```bash
+   poetry run python src/manage.py migrate
+   ```
+
+4. Inicie o servidor de desenvolvimento:
+
+   ```bash
+   poetry run python src/manage.py runserver
+   ```
+
+Os comandos Django são executados com `poetry run`, usando o ambiente do projeto.
+
+## Modelagem e decisões técnicas
+
+- Um `Professional` pode estar relacionado a várias `Appointment`: o campo `professional` em `Appointment` é uma `ForeignKey`.
+- A relação usa `on_delete=models.PROTECT`. Assim, o banco impede excluir um profissional que ainda tenha consultas vinculadas, preservando o histórico. A API também trata essa tentativa e orienta desativar o profissional em vez de apagá-lo.
+- O projeto usa `TokenAuthentication` do Django REST Framework. Para o escopo do desafio, é uma opção direta, integrada à stack já usada e suficiente para proteger os endpoints sem adicionar configuração e dependências de JWT ou API Key.
+
+## Busca de consultas por profissional
+
+Para listar consultas vinculadas a um profissional, use o endpoint de consultas com o parâmetro `professional`, informando o ID numérico do profissional:
+
+```text
+GET /api/appointments/?professional=<id>
+```
+
+O parâmetro é opcional para a listagem geral. Se `professional` não for um número, a API retorna um erro de validação.
+
+## Estratégia de rollback
+
+Para reverter uma alteração já publicada, crie um commit que desfaça o commit problemático e envie-o à branch `master`:
+
+```bash
+git revert <hash-do-commit>
+git push origin master
+```
+
+Antes de reverter código que envolva migrations, confirme a compatibilidade entre a versão do código e o schema atual do PostgreSQL. Evite alterações destrutivas diretas em produção; revise as migrations e preserve um backup dos dados antes de qualquer operação que possa removê-los ou alterá-los.
+
+## Uso de IA e Refatoração
+
+A IA foi usada como apoio para orientação passo a passo, elaboração e revisão de rascunhos do CI e do README e revisão de código. Suas sugestões precisam ser conferidas contra o repositório: por exemplo, o CI deste projeto usa `manage.py test` (não `pytest`) e executa na branch `master` (não `main`). Imports, logging, rotas e comportamento de migrations também devem ser verificados manualmente. Neste README, os comandos, a branch, as rotas e a configuração de logging foram conferidos nos arquivos do projeto; a relação entre os modelos foi confirmada nos próprios models.
