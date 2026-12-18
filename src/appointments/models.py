@@ -1,9 +1,15 @@
 from django.db import models
 
 
-# Create your models here.
 class Appointment(models.Model):
+    """Registra consultas ligadas a profissionais por FK 1:N.
+
+    PROTECT impede excluir profissional com consultas vinculadas.
+    """
+
     class Status(models.TextChoices):
+        """Opções de situação aceitas para uma consulta."""
+
         SCHEDULED = "scheduled", "Agendado"
         COMPLETED = "completed", "Concluído"
         CANCELLED = "cancelled", "Cancelado"
@@ -23,8 +29,11 @@ class Appointment(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        """Define a ordenação padrão e o nome da tabela de consultas."""
+
         ordering = ["patient_name"]
         db_table = "appointments"
 
     def __str__(self):
+        """Retorna o paciente e o profissional associados à consulta."""
         return f"Nome do paciente {self.patient_name}, vai ser atendido por {self.professional}"

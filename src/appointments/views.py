@@ -8,10 +8,13 @@ from .serializers import AppointmentSerializer
 
 
 class AppointmentViewSet(viewsets.ModelViewSet):
+    """Disponibiliza operações CRUD autenticadas e filtro por profissional."""
+
     queryset = Appointment.objects.all()
     serializer_class = AppointmentSerializer
 
     def get_queryset(self):
+        """Filtra por ID numérico em ``professional``; valor inválido gera HTTP 400."""
         queryset = Appointment.objects.all()
 
         professional_id = self.request.query_params.get("professional")

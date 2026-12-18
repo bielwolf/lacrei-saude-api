@@ -12,7 +12,10 @@ from .models import Professional
 
 
 class ProviderAPITest(APITestCase):
+    """Testa autenticação, validação e operações da API de profissionais."""
+
     def setUp(self):
+        """Cria usuário autenticado e payload base de profissional ativo."""
         User = get_user_model()
         self.user = User.objects.create_user(username="teste_user", password="senha_forte123")
 
@@ -30,12 +33,14 @@ class ProviderAPITest(APITestCase):
         }
 
     def test_acesso_sem_autenticacao_retorna_401(self):
+        """Confirma que uma listagem sem autenticação retorna HTTP 401."""
         self.client.force_authenticate(user=None)
         response = self.client.get("/api/professionals/")
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_acesso_com_autenticacao_retorna_200(self):
+        """Confirma que um token válido permite listar profissionais com HTTP 200."""
 
         token = Token.objects.create(user=self.user)
         self.client.force_authenticate(user=None)
@@ -46,6 +51,7 @@ class ProviderAPITest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_criacao_valida_normalizacao_email_social_name(self):
+        """Verifica criação HTTP 201 e normalização do nome social e e-mail."""
         payload = self.active_professional.copy()
 
         payload["social_name"] = " Dra. Helena Costa "
@@ -63,6 +69,7 @@ class ProviderAPITest(APITestCase):
         self.assertEqual(professional.email, "helena.costa@exemplo.com")
 
     def test_social_name_em_branco(self):
+        """Confirma que nome social composto apenas por espaços retorna HTTP 400."""
         payload = self.active_professional.copy()
 
         payload["social_name"] = "  "
@@ -73,6 +80,7 @@ class ProviderAPITest(APITestCase):
         self.assertIn("social_name", response.data)
 
     def test_cadastro_inativo(self):
+        """Confirma que não se pode criar um profissional já inativo."""
         payload = self.active_professional.copy()
 
         payload["is_active"] = False
@@ -83,6 +91,7 @@ class ProviderAPITest(APITestCase):
         self.assertIn("is_active", response.data)
 
     def test_normalizacao_dos_outros_campos(self):
+        """Verifica a remoção de espaços externos dos demais campos textuais."""
         payload = self.active_professional.copy()
 
         payload["specialty"] = " Psicologia Clínica "
@@ -99,6 +108,7 @@ class ProviderAPITest(APITestCase):
         self.assertEqual(professional.address, "Av. Paulista, 1000 - Bela Vista, São Paulo - SP")
 
     def test_desativacao_apos_cadastro(self):
+        """Confirma que um profissional existente pode ser desativado via PATCH."""
         self.professional = Professional.objects.create(
             social_name="Dr. Rafael Oliveira",
             profession="Fisioterapeuta",
@@ -122,6 +132,7 @@ class ProviderAPITest(APITestCase):
         self.assertFalse(self.professional.is_active)
 
     def test_delete_com_consulta_vinculada(self):
+        """Confirma que consultas vinculadas impedem exclusão e retornam HTTP 400."""
         self.professional = Professional.objects.create(
             social_name="Dr. Rafael Oliveira",
             profession="Fisioterapeuta",
@@ -151,6 +162,7 @@ class ProviderAPITest(APITestCase):
         self.assertIn("detail", str(response.data).lower())
 
     def test_delete_sem_consulta_vinculada(self):
+        """Confirma que excluir profissional sem consultas retorna HTTP 204."""
         self.professional = Professional.objects.create(
             social_name="Dr. Rafael Oliveira",
             profession="Fisioterapeuta",

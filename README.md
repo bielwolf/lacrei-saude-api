@@ -148,3 +148,8 @@ A API expõe o schema OpenAPI e interfaces interativas via `drf-spectacular`:
 - `GET /api/redoc/` — Redoc
 
 Para testar endpoints protegidos na interface, informe o cabeçalho `Authorization: Token <seu_token>`.
+
+## Escopo opcional (não incluído nesta entrega)
+
+- **Deploy em staging/produção:** priorizou-se reprodutibilidade local com Docker Compose e CI no GitHub Actions (`test-and-lint` e `docker-build`) para evitar dependência de ambiente externo na avaliação.
+- **Integração com Asaas:** fora do escopo funcional principal de profissionais e consultas; o desenho previsto seguiria webhooks idempotentes e validação de assinatura.

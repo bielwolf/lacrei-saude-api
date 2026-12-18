@@ -1,3 +1,5 @@
+"""Registra as rotas de listagem, detalhe e operações de profissionais."""
+
 from rest_framework.routers import DefaultRouter
 
 from .views import ProfessionalViewSet

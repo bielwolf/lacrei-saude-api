@@ -9,7 +9,10 @@ from .models import Appointment
 
 
 class AppointmentAPITest(APITestCase):
+    """Testa autenticação, validação, criação e filtro de consultas."""
+
     def setUp(self):
+        """Cria usuário autenticado, profissionais de teste e dados base."""
         User = get_user_model()
         self.user = User.objects.create_user(username="teste_user", password="senha_forte123")
 
@@ -57,6 +60,7 @@ class AppointmentAPITest(APITestCase):
         }
 
     def test_nao_pode_agendar_com_profissional_inativo(self):
+        """Confirma que profissional inativo causa HTTP 400 sem criar consulta."""
         payload = self.appointment_data.copy()
         payload["professional"] = self.inactive_professional.id
         payload["notes"] = "Tentantiva de agendamento com profissional inativo"
@@ -68,6 +72,7 @@ class AppointmentAPITest(APITestCase):
         self.assertEqual(Appointment.objects.count(), 0)
 
     def test_pode_agendar_com_profissional_ativo(self):
+        """Confirma criação HTTP 201 e associação ao profissional ativo."""
         payload = self.appointment_data.copy()
         payload["professional"] = self.active_professional.id
         payload["notes"] = "Agendamento de teste com profissional ativo"
@@ -81,6 +86,7 @@ class AppointmentAPITest(APITestCase):
         self.assertEqual(Appointment.objects.count(), 1)
 
     def test_consulta_por_profissionao_com_id(self):
+        """Confirma que o filtro retorna apenas consultas do profissional informado."""
         consulta_ativa = Appointment.objects.create(
             professional=self.active_professional,
             patient_name="Paciente 1",
@@ -113,12 +119,14 @@ class AppointmentAPITest(APITestCase):
         )
 
     def test_acesso_sem_autenticacao_retorna_401(self):
+        """Confirma que uma listagem sem autenticação retorna HTTP 401."""
         self.client.force_authenticate(user=None)
         response = self.client.get("/api/appointments/")
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_acesso_com_autenticacao_retorna_200(self):
+        """Confirma que um token válido permite listar consultas com HTTP 200."""
 
         token = Token.objects.create(user=self.user)
         self.client.force_authenticate(user=None)
@@ -129,6 +137,7 @@ class AppointmentAPITest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_filtro_professional_nao_numerico(self):
+        """Confirma que um ID não numérico no filtro retorna HTTP 400."""
 
         self.client.force_authenticate(user=self.user)
         response = self.client.get("/api/appointments/", {"professional": "abc"})

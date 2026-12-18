@@ -18,6 +18,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _load_env_file(env_path: Path) -> None:
+    """Carrega pares chave-valor do arquivo sem sobrescrever o ambiente atual."""
     if not env_path.is_file():
         return
     with env_path.open("r", encoding="utf-8") as file:
@@ -51,6 +52,7 @@ if not SECRET_KEY or not SECRET_KEY.strip():
 
 
 def _parse_bool(raw_value: str | None, default: bool = False) -> bool:
+    """Interpreta 1/true/yes/on como verdadeiro; usa ``default`` se ausente."""
     if raw_value is None:
         return default
     normalized = raw_value.strip().lower()
