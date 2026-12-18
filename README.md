@@ -138,3 +138,13 @@ Antes de reverter código que envolva migrations, confirme a compatibilidade ent
 ## Uso de IA e Refatoração
 
 A IA foi usada como apoio para orientação passo a passo, elaboração e revisão de rascunhos do CI e do README e revisão de código. Suas sugestões precisam ser conferidas contra o repositório: por exemplo, o CI deste projeto usa `manage.py test` (não `pytest`) e executa na branch `master` (não `main`). Imports, logging, rotas e comportamento de migrations também devem ser verificados manualmente. Neste README, os comandos, a branch, as rotas e a configuração de logging foram conferidos nos arquivos do projeto; a relação entre os modelos foi confirmada nos próprios models.
+
+## Documentação interativa (OpenAPI / Swagger / Redoc)
+
+A API expõe o schema OpenAPI e interfaces interativas via `drf-spectacular`:
+
+- `GET /api/schema/` — Schema OpenAPI 3
+- `GET /api/docs/` — Swagger UI
+- `GET /api/redoc/` — Redoc
+
+Para testar endpoints protegidos na interface, informe o cabeçalho `Authorization: Token <seu_token>`.
