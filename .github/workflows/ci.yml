@@ -1,0 +1,85 @@
+name: CI
+
+# Quando o robô roda: em todo push ou Pull Request para main
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-lint:
+    # Máquina Linux limpa que o GitHub sobe na nuvem
+    runs-on: ubuntu-latest
+
+    # Sobe um PostgreSQL temporário para os testes do Django
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: lacrei_saude_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d lacrei_saude_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    # Variáveis de ambiente só para o CI (nunca segredos reais)
+    env:
+      SECRET_KEY: ci-secret-key-not-for-production
+      DEBUG: "FALSE"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_DB: lacrei_saude_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+
+    steps:
+      # 1. Baixa o código do seu repositório
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      # 2. Instala o Python 3.13
+      - name: Configurar Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # 3. Instala o Poetry e as dependências do projeto (incluindo ruff e coverage)
+      - name: Instalar Poetry e dependências
+        run: |
+          pip install --no-cache-dir poetry
+          poetry config virtualenvs.create true
+          poetry install --no-interaction --no-ansi
+
+      # 4. Verifica lint e formatação (falha rápido se o código estiver fora do padrão)
+      - name: Rodar Ruff (check e format)
+        run: |
+          poetry run ruff check .
+          poetry run ruff format --check .
+
+      # 5. Checagem estática do Django (settings, models, urls, logging)
+      - name: Django check
+        run: poetry run python src/manage.py check
+
+      # 6. Roda os testes com coverage usando o mesmo comando que validamos localmente
+      - name: Testes e cobertura
+        run: |
+          poetry run coverage run src/manage.py test appointments providers --top-level-dir=src
+          poetry run coverage report
+
+  docker-build:
+    # Job separado para garantir que a imagem Docker continua buildando sem erro
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Build da imagem Docker
+        run: docker build -t lacrei-saude-api:ci .
