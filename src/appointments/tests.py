@@ -1,11 +1,10 @@
+from django.contrib.auth import get_user_model
 from rest_framework import status
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
-from django.contrib.auth import get_user_model
-from rest_framework.authtoken.models import Token
-
-
 from providers.models import Professional
+
 from .models import Appointment
 
 

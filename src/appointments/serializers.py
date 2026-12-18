@@ -1,6 +1,8 @@
 from rest_framework import serializers
-from .models import Appointment
+
 from providers.models import Professional
+
+from .models import Appointment
 
 
 class AppointmentSerializer(serializers.ModelSerializer):

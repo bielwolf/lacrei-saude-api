@@ -1,5 +1,5 @@
-from rest_framework.exceptions import ValidationError
 from rest_framework import viewsets
+from rest_framework.exceptions import ValidationError
 
 from .models import Appointment
 from .serializers import AppointmentSerializer
@@ -21,7 +21,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
                 parsed_id = int(professional_id)
 
                 queryset = queryset.filter(professional_id=parsed_id)
-            except ValueError:
-                raise ValidationError({"professional": "Deve ser um ID númerico"})
+            except ValueError as err:
+                raise ValidationError from err({"professional": "Deve ser um ID númerico"})
 
         return queryset

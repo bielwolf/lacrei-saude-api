@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
-from .views import ProfessionalViewSet
 
+from .views import ProfessionalViewSet
 
 router = DefaultRouter()
 

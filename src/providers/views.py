@@ -1,7 +1,6 @@
-from rest_framework import viewsets, status
 from django.db.models.deletion import ProtectedError
+from rest_framework import status, viewsets
 from rest_framework.response import Response
-
 
 from .models import Professional
 from .serializers import ProfessionalSerializer

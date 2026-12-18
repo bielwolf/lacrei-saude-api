@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
-from .views import AppointmentViewSet
 
+from .views import AppointmentViewSet
 
 router = DefaultRouter()
 

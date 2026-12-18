@@ -16,7 +16,7 @@ dependencies = [
 package-mode = false
 
 [tool.ruff]
-line-length = 88 
+line-length = 100 
 target-version = "py313"
 src = ["src"]
 exclude = ["migrations"]

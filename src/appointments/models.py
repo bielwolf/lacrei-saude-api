@@ -1,5 +1,4 @@
 from django.db import models
-from django.db.models import CharField, EmailField, BooleanField, DateTimeField
 
 
 # Create your models here.
@@ -23,9 +22,9 @@ class Appointment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    def __str__(self):
-        return f"Nome do paciente {self.patient_name}, vai ser atendido por {self.professional}"
-
     class Meta:
         ordering = ["patient_name"]
         db_table = "appointments"
+
+    def __str__(self):
+        return f"Nome do paciente {self.patient_name}, vai ser atendido por {self.professional}"
